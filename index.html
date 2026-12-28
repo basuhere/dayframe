@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" id="themeMeta" content="#000000">
+<title>Dayframe</title>
+<style>
+* { -webkit-box-sizing: border-box; box-sizing: border-box; }
+html { height: 100%; }
+html.t-light { background: #ffffff; }
+html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; background: #000000; color: #ffffff; font-family: Roboto, Arial, Helvetica, sans-serif; }
+body { padding: 8px; }
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; }
+
+/* Top bar */
+.topbar { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.topbar td { vertical-align: middle; padding: 2px 4px; }
+.brand { font-size: 15px; font-weight: bold; letter-spacing: 2px; color: #ffffff; }
+.top-r { text-align: right; white-space: nowrap; }
+.status { display: inline-block; padding: 8px 14px; border-radius: 18px; border: 1px solid #3a3a3a; background: #121212; color: #dddddd; font-size: 12px; font-weight: bold; letter-spacing: 1px; vertical-align: middle; }
+.status.on { border-color: #666666; color: #ffffff; }
+.status.err { border-color: #999999; color: #ffffff; background: #262626; }
+.btn { display: inline-block; padding: 8px 14px; margin-left: 6px; border-radius: 18px; border: 1px solid #3a3a3a; background: #121212; color: #ffffff; font-family: inherit; font-size: 12px; font-weight: bold; letter-spacing: 1px; vertical-align: middle; cursor: pointer; }
+.btn:active { background: #ffffff; color: #000000; }
+
+/* Bento grid: uniform 8px gaps (table-based, Android 5.1 safe) */
+.row-wrap { margin: 0 -4px; }
+.row-gap { margin-top: 8px; }
+.gtbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 8px 0; }
+.card { background: #121212; border: 1px solid #2a2a2a; border-radius: 20px; padding: 16px 18px; vertical-align: top; }
+.w54 { width: 54%; } .w46 { width: 46%; } .w58 { width: 58%; } .w42 { width: 42%; }
+.head { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.head td { padding: 0; vertical-align: middle; }
+.title { font-size: 12px; font-weight: bold; letter-spacing: 1.5px; color: #8c8c8c; text-transform: uppercase; white-space: nowrap; }
+.tag-cell { text-align: right; white-space: nowrap; }
+.tag { display: inline-block; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; background: #1f1f1f; color: #dddddd; border: 1px solid #383838; }
+.tag.inv { background: #ffffff; color: #000000; border-color: #ffffff; }
+.track { width: 100%; height: 7px; background: #2a2a2a; border-radius: 7px; position: relative; overflow: hidden; }
+.fill { position: absolute; top: 0; left: 0; height: 7px; width: 0%; background: #ffffff; border-radius: 7px; }
+.lbl { font-size: 11px; font-weight: bold; letter-spacing: 0.8px; color: #7d7d7d; text-transform: uppercase; }
+.r { text-align: right; }
+
+/* Clock + Sun & Moon card: time left, sun/moon right of a divider */
+.clock-tbl { width: 100%; border-collapse: collapse; }
+.clock-tbl td { padding: 0; vertical-align: top; }
+.clock-main { padding-right: 18px !important; }
+.clock-sun { width: 41%; border-left: 1px solid #262626; padding-left: 18px !important; }
+.time-line { margin-top: 30px; white-space: nowrap; }
+.hm { font-size: 112px; font-weight: bold; line-height: 0.95; letter-spacing: -3px; color: #ffffff; vertical-align: baseline; }
+.ampm { font-size: 28px; font-weight: bold; color: #9a9a9a; letter-spacing: 1px; margin-left: 8px; vertical-align: baseline; }
+.date-txt { font-size: 24px; font-weight: bold; color: #e6e6e6; margin-top: 26px; }
+.meta-tbl { width: 100%; border-collapse: collapse; margin: 44px 0 10px; }
+.meta-tbl td { padding: 0; font-size: 14px; font-weight: bold; letter-spacing: 1px; color: #8c8c8c; }
+.sun-rows { width: 100%; border-collapse: collapse; margin-top: 14px; }
+.sun-rows td { padding: 10px 0; vertical-align: middle; }
+.sun-v { font-size: 26px; font-weight: bold; color: #ffffff; text-align: right; white-space: nowrap; }
+.sun-cap { font-size: 15px; font-weight: bold; color: #9a9a9a; margin-top: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moon-tbl { width: 100%; border-collapse: collapse; margin-top: 40px; padding-top: 20px; border-top: 1px solid #262626; }
+.moon-tbl td { padding-top: 16px; vertical-align: middle; }
+.moon-glyph { width: 40px; font-size: 34px; line-height: 1; color: #ffffff; }
+.moon-name { font-size: 19px; font-weight: bold; color: #ffffff; }
+.moon-lit { font-size: 13px; font-weight: bold; color: #828282; letter-spacing: 0.5px; margin-top: 3px; }
+
+/* Weather + Next 6 Hours card */
+.wx-tbl { width: 100%; border-collapse: collapse; }
+.wx-tbl td { padding: 0; vertical-align: middle; }
+.wx-temp { font-size: 64px; font-weight: bold; line-height: 0.95; letter-spacing: -2px; color: #ffffff; }
+.wx-deg { font-size: 24px; font-weight: bold; color: #9a9a9a; vertical-align: top; }
+.wx-side { text-align: right; }
+.wx-ico { display: inline-block; width: 44px; height: 44px; color: #ffffff; }
+.wx-ico svg { width: 44px; height: 44px; display: block; }
+.wx-cond { font-size: 18px; font-weight: bold; color: #ffffff; margin-top: 4px; }
+.wx-hl { font-size: 13px; font-weight: bold; color: #9e9e9e; margin-top: 3px; letter-spacing: 0.6px; }
+.stat-tbl { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 10px; padding-top: 9px; border-top: 1px solid #242424; }
+.stat-tbl td { padding: 9px 6px 0 0; vertical-align: top; }
+.val { font-size: 18px; font-weight: bold; color: #ffffff; margin-top: 3px; white-space: nowrap; }
+.sep { margin-top: 10px; padding-top: 9px; border-top: 1px solid #242424; }
+.h-tbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px 0; margin: 0 -3px; }
+.h-box { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 13px; padding: 7px 2px; text-align: center; vertical-align: middle; }
+.h-time { font-size: 12px; font-weight: bold; color: #9a9a9a; }
+.h-ico { width: 22px; height: 22px; margin: 4px auto; color: #ffffff; }
+.h-ico svg { width: 22px; height: 22px; display: block; }
+.h-temp { font-size: 17px; font-weight: bold; color: #ffffff; }
+.h-pop { font-size: 11px; font-weight: bold; color: #8c8c8c; margin-top: 2px; }
+
+/* 5-day forecast */
+.fc-tbl { width: 100%; border-collapse: collapse; }
+.fc-tbl td { padding: 10px 0; border-bottom: 1px solid #1f1f1f; vertical-align: middle; }
+.fc-tbl tr:last-child td { border-bottom: none; padding-bottom: 0; }
+.fc-day { width: 66px; font-size: 16px; font-weight: bold; color: #ffffff; letter-spacing: 0.6px; }
+.fc-ic { width: 34px; color: #ffffff; }
+.fc-ic svg { width: 24px; height: 24px; display: block; }
+.fc-pop { width: 44px; font-size: 13px; font-weight: bold; color: #8c8c8c; }
+.fc-lo { width: 40px; font-size: 16px; font-weight: bold; color: #8c8c8c; text-align: right; padding-right: 10px !important; }
+.fc-bar { width: auto; }
+.fc-hi { width: 40px; font-size: 16px; font-weight: bold; color: #ffffff; text-align: right; padding-left: 10px !important; }
+.rtrack { width: 100%; height: 7px; background: #2a2a2a; border-radius: 7px; position: relative; overflow: hidden; }
+.rfill { position: absolute; top: 0; height: 7px; background: #ffffff; border-radius: 7px; }
+
+/* Air Quality & Atmosphere combined card */
+.aq-tbl { width: 100%; border-collapse: collapse; }
+.aq-tbl td { padding: 0; vertical-align: middle; }
+.aqi-num { font-size: 52px; font-weight: bold; line-height: 0.95; letter-spacing: -2px; color: #ffffff; white-space: nowrap; padding-right: 14px !important; }
+.aqi-desc { font-size: 16px; font-weight: bold; color: #cfcfcf; margin-bottom: 8px; }
+.pol-tbl { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 10px; }
+.pol-tbl td { padding: 0 6px 0 0; vertical-align: top; }
+.pv2 { font-size: 15px; font-weight: bold; color: #ffffff; margin-top: 3px; white-space: nowrap; }
+.atmo-tbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px; margin: -3px -3px 0; }
+.atmo-box { background: #1a1a1a; border: 1px solid #282828; border-radius: 13px; padding: 9px 12px; vertical-align: middle; }
+.av { font-size: 16px; font-weight: bold; color: #ffffff; margin-top: 3px; white-space: nowrap; }
+.as { font-size: 11px; font-weight: bold; color: #8c8c8c; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sys-tbl { width: 100%; border-collapse: collapse; margin-top: 10px; padding-top: 8px; border-top: 1px solid #242424; }
+.sys-tbl td { padding-top: 8px; font-size: 11px; font-weight: bold; letter-spacing: 0.8px; color: #828282; }
+
+/* Theme: CONTRAST (white clock card incl. sun & moon) */
+body.t-contrast .c-clock { background: #ffffff; border-color: #ffffff; color: #000000; }
+body.t-contrast .c-clock .title, body.t-contrast .c-clock .meta-tbl td, body.t-contrast .c-clock .ampm, body.t-contrast .c-clock .sun-cap, body.t-contrast .c-clock .moon-lit { color: #555555; }
+body.t-contrast .c-clock .hm, body.t-contrast .c-clock .date-txt, body.t-contrast .c-clock .sun-v, body.t-contrast .c-clock .moon-glyph, body.t-contrast .c-clock .moon-name { color: #000000; }
+body.t-contrast .c-clock .tag.inv { background: #000000; color: #ffffff; border-color: #000000; }
+body.t-contrast .c-clock .clock-sun, body.t-contrast .c-clock .moon-tbl { border-color: #d8d8d8; }
+body.t-contrast .c-clock .track { background: #d6d6d6; }
+body.t-contrast .c-clock .fill { background: #000000; }
+
+/* Theme: LIGHT */
+body.t-light { background: #ffffff; color: #000000; }
+body.t-light .card { background: #f2f2f2; border-color: #d4d4d4; }
+body.t-light .h-box, body.t-light .atmo-box { background: #ffffff; border-color: #dadada; }
+body.t-light .status, body.t-light .btn { background: #f2f2f2; border-color: #cccccc; color: #000000; }
+body.t-light .btn:active { background: #000000; color: #ffffff; }
+body.t-light .brand, body.t-light .hm, body.t-light .ampm, body.t-light .date-txt, body.t-light .sun-v, body.t-light .moon-glyph, body.t-light .moon-name,
+body.t-light .h-ico, body.t-light .h-temp, body.t-light .wx-temp, body.t-light .wx-ico, body.t-light .wx-cond, body.t-light .val, body.t-light .pv2,
+body.t-light .aqi-num, body.t-light .fc-day, body.t-light .fc-ic, body.t-light .fc-hi, body.t-light .av { color: #000000; }
+body.t-light .tag { background: #e4e4e4; color: #222222; border-color: #cccccc; }
+body.t-light .tag.inv { background: #000000; color: #ffffff; border-color: #000000; }
+body.t-light .title, body.t-light .meta-tbl td, body.t-light .lbl, body.t-light .h-time, body.t-light .h-pop,
+body.t-light .wx-deg, body.t-light .wx-hl, body.t-light .aqi-desc, body.t-light .sun-cap, body.t-light .moon-lit, body.t-light .fc-pop,
+body.t-light .fc-lo, body.t-light .as, body.t-light .sys-tbl td { color: #5c5c5c; }
+body.t-light .clock-sun, body.t-light .moon-tbl, body.t-light .stat-tbl, body.t-light .sep, body.t-light .sys-tbl, body.t-light .fc-tbl td { border-color: #d6d6d6; }
+body.t-light .track, body.t-light .rtrack { background: #d4d4d4; }
+body.t-light .fill, body.t-light .rfill { background: #000000; }
+
+/* Theme: NIGHT */
+body.t-night { background: #000000; color: #8c8c8c; }
+body.t-night .card { background: #080808; border-color: #1c1c1c; }
+body.t-night .h-box, body.t-night .atmo-box { background: #0f0f0f; border-color: #1e1e1e; }
+body.t-night .status, body.t-night .btn, body.t-night .tag { background: #0b0b0b; border-color: #242424; color: #707070; }
+body.t-night .tag.inv { background: #4f4f4f; color: #000000; border-color: #4f4f4f; }
+body.t-night .brand, body.t-night .hm, body.t-night .ampm, body.t-night .date-txt, body.t-night .sun-v, body.t-night .moon-glyph, body.t-night .moon-name,
+body.t-night .h-ico, body.t-night .h-temp, body.t-night .wx-temp, body.t-night .wx-ico, body.t-night .wx-cond, body.t-night .val, body.t-night .pv2,
+body.t-night .aqi-num, body.t-night .fc-day, body.t-night .fc-ic, body.t-night .fc-hi, body.t-night .av { color: #8c8c8c; }
+body.t-night .track, body.t-night .rtrack { background: #1a1a1a; }
+body.t-night .fill, body.t-night .rfill { background: #5a5a5a; }
+body.t-night .clock-sun, body.t-night .moon-tbl, body.t-night .stat-tbl, body.t-night .sep, body.t-night .sys-tbl, body.t-night .fc-tbl td { border-color: #191919; }
+
+/* Compact landscape (1024x600) */
+@media (min-width: 681px) and (max-height: 640px) {
+  body { padding: 6px; }
+  .topbar { margin-bottom: 6px; }
+  .row-wrap { margin: 0 -3px; }
+  .gtbl { border-spacing: 6px 0; }
+  .row-gap { margin-top: 6px; }
+  .card { padding: 10px 15px; border-radius: 17px; }
+  .head { margin-bottom: 6px; }
+  .title { font-size: 11px; }
+  .tag { padding: 3px 8px; font-size: 10px; }
+  .btn, .status { padding: 6px 11px; font-size: 11px; }
+  .hm { font-size: 68px; }
+  .ampm { font-size: 21px; }
+  .time-line { margin-top: 12px; }
+  .date-txt { font-size: 19px; margin-top: 12px; }
+  .meta-tbl { margin: 24px 0 7px; }
+  .meta-tbl td { font-size: 12px; }
+  .clock-main { padding-right: 14px !important; }
+  .clock-sun { padding-left: 14px !important; }
+  .sun-rows { margin-top: 10px; }
+  .sun-rows td { padding: 6px 0; }
+  .sun-v { font-size: 20px; }
+  .sun-cap { font-size: 12px; margin-top: 10px; }
+  .moon-tbl { margin-top: 22px; padding-top: 12px; }
+  .moon-tbl td { padding-top: 13px; }
+  .moon-glyph { font-size: 28px; width: 34px; }
+  .moon-name { font-size: 16px; }
+  .wx-temp { font-size: 42px; }
+  .wx-deg { font-size: 20px; }
+  .wx-ico, .wx-ico svg { width: 30px; height: 30px; }
+  .wx-cond { font-size: 16px; margin-top: 2px; }
+  .wx-hl { font-size: 12px; margin-top: 2px; }
+  .stat-tbl { margin-top: 6px; padding-top: 6px; }
+  .stat-tbl td { padding-top: 6px; }
+  .val { font-size: 14px; }
+  .sep { margin-top: 5px; padding-top: 6px; }
+  .h-box { padding: 3px 2px; }
+  .h-ico, .h-ico svg { width: 18px; height: 18px; margin: 3px auto; }
+  .h-temp { font-size: 13px; }
+  .fc-tbl td { padding: 4px 0; }
+  .fc-day, .fc-lo, .fc-hi { font-size: 13px; }
+  .fc-pop { font-size: 11px; }
+  .fc-ic svg { width: 20px; height: 20px; }
+  .aqi-num { font-size: 32px; }
+  .aqi-desc { font-size: 14px; margin-bottom: 6px; }
+  .pol-tbl { margin-top: 5px; }
+  .pv2 { font-size: 12px; }
+  .atmo-box { padding: 4px 10px; }
+  .av { font-size: 13px; }
+  .as { font-size: 10px; }
+  .sys-tbl { margin-top: 4px; }
+  .sys-tbl td { padding-top: 4px; font-size: 10px; }
+}
+
+/* Very short landscape (800x480) */
+@media (min-width: 681px) and (max-height: 510px) {
+  body { padding: 4px; }
+  .card { padding: 6px 12px; border-radius: 15px; }
+  .head { margin-bottom: 2px; }
+  .topbar { margin-bottom: 5px; }
+  .btn, .status { padding: 5px 10px; font-size: 11px; }
+  .brand { font-size: 13px; }
+  .hm { font-size: 52px; }
+  .ampm { font-size: 17px; }
+  .time-line { margin-top: 6px; }
+  .date-txt { font-size: 14px; margin-top: 6px; }
+  .meta-tbl { margin: 14px 0 5px; }
+  .meta-tbl td { font-size: 10px; }
+  .sun-rows { margin-top: 6px; }
+  .sun-rows td { padding: 4px 0; }
+  .sun-v { font-size: 15px; }
+  .sun-cap { font-size: 11px; margin-top: 7px; }
+  .moon-tbl { margin-top: 12px; padding-top: 9px; }
+  .moon-tbl td { padding-top: 10px; }
+  .moon-glyph { font-size: 22px; width: 28px; }
+  .moon-name { font-size: 14px; }
+  .wx-temp { font-size: 30px; }
+  .wx-deg { font-size: 16px; }
+  .wx-ico, .wx-ico svg { width: 20px; height: 20px; }
+  .wx-cond { font-size: 13px; }
+  .wx-hl { font-size: 11px; }
+  .stat-tbl { margin-top: 5px; padding-top: 5px; }
+  .stat-tbl td { padding-top: 4px; }
+  .val { font-size: 11px; }
+  .lbl { font-size: 10px; }
+  .sep { margin-top: 4px; padding-top: 5px; }
+  .h-box { padding: 2px 1px; }
+  .h-ico, .h-ico svg { width: 13px; height: 13px; margin: 1px auto; }
+  .h-temp { font-size: 10px; }
+  .h-time { font-size: 10px; }
+  .h-pop { font-size: 9px; }
+  .fc-tbl td { padding: 1px 0; }
+  .fc-day, .fc-lo, .fc-hi { font-size: 11px; }
+  .fc-pop { font-size: 10px; }
+  .fc-ic svg { width: 15px; height: 15px; }
+  .aqi-num { font-size: 22px; }
+  .aqi-desc { font-size: 11px; margin-bottom: 4px; }
+  .pol-tbl { margin-top: 4px; }
+  .pv2 { font-size: 11px; }
+  .atmo-box { padding: 2px 8px; }
+  .av { font-size: 10px; }
+  .as { font-size: 9px; }
+  .sys-tbl { margin-top: 3px; }
+  .sys-tbl td { padding-top: 3px; font-size: 9px; }
+  .row-gap { margin-top: 4px; }
+  .topbar { margin-bottom: 4px; }
+}
+
+/* Portrait / narrow screen: stack everything */
+@media (max-width: 680px) {
+  .gtbl, .gtbl > tbody, .gtbl > tbody > tr, .gtbl > tbody > tr > td.card { display: block; width: 100% !important; }
+  .gtbl { border-spacing: 0; }
+  .row-wrap { margin: 0; }
+  .card { margin-bottom: 8px; }
+  .row-gap { margin-top: 0; }
+  .clock-tbl, .clock-tbl > tbody, .clock-tbl > tbody > tr, .clock-tbl > tbody > tr > td { display: block; width: 100% !important; }
+  .clock-main { padding-right: 0 !important; }
+  .clock-sun { border-left: none; border-top: 1px solid #262626; padding-left: 0 !important; padding-top: 12px; margin-top: 12px; }
+  .hm { font-size: 60px; }
+  .wx-temp { font-size: 54px; }
+  .aqi-num { font-size: 42px; }
+  .rtrack { min-width: 48px; }
+}
+
+</style>
+</head>
+<body class="t-dark">
+<div class="wrap">
+
+  <table class="topbar"><tr>
+    <td><span class="brand">DAYFRAME</span></td>
+    <td class="top-r">
+      <span class="status" id="status">SYNCING</span>
+      <button type="button" class="btn" id="fullBtn" onclick="toggleFull()">FULL</button>
+      <button type="button" class="btn" id="themeBtn" onclick="cycleTheme()">DARK</button>
+      <button type="button" class="btn" onclick="refreshData()">SYNC</button>
+    </td>
+  </tr></table>
+
+  <!-- ROW 1: Clock + Sun & Moon (one card) | Weather + Next 6 Hours (one card) -->
+  <div class="row-wrap">
+    <table class="gtbl"><tr>
+
+      <td class="card c-clock w54">
+        <table class="clock-tbl"><tr>
+          <td class="clock-main">
+            <table class="head"><tr><td class="title" id="greeting">DAYFRAME</td><td class="tag-cell"><span class="tag inv" id="wk">WK --</span></td></tr></table>
+            <div class="time-line"><span class="hm" id="hm">--:--</span><span class="ampm" id="ampm">--</span></div>
+            <div class="date-txt" id="dateTxt">Loading date...</div>
+            <table class="meta-tbl"><tr><td id="doy">DAY -- / ---</td><td class="r" id="yrPct">--% YEAR</td></tr></table>
+            <div class="track"><div class="fill" id="yrBar"></div></div>
+          </td>
+          <td class="clock-sun">
+            <table class="head"><tr><td class="title">SUN &amp; MOON</td><td class="tag-cell"><span class="tag" id="dayLen">--</span></td></tr></table>
+            <table class="sun-rows">
+              <tr><td class="lbl">RISE</td><td class="sun-v" id="rise">--:--</td></tr>
+              <tr><td class="lbl">SET</td><td class="sun-v" id="set">--:--</td></tr>
+            </table>
+            <div class="track" style="margin-top:8px"><div class="fill" id="sunBar"></div></div>
+            <div class="sun-cap" id="sunCap">Daylight</div>
+            <table class="moon-tbl"><tr>
+              <td class="moon-glyph" id="moonIco">&#9675;</td>
+              <td><div class="moon-name" id="moonName">--</div><div class="moon-lit" id="moonLit">--% LIT</div></td>
+            </tr></table>
+          </td>
+        </tr></table>
+      </td>
+
+      <td class="card c-wx w46">
+        <table class="head"><tr><td class="title">WEATHER</td><td class="tag-cell"><span class="tag" id="rainTag">RAIN --%</span></td></tr></table>
+        <table class="wx-tbl"><tr>
+          <td><span class="wx-temp" id="temp">--</span><span class="wx-deg">&deg;C</span></td>
+          <td class="wx-side">
+            <span class="wx-ico" id="wxIco"></span>
+            <div class="wx-cond" id="cond">Waiting for data</div>
+            <div class="wx-hl" id="hl">H --&deg; &middot; L --&deg;</div>
+          </td>
+        </tr></table>
+        <table class="stat-tbl"><tr>
+          <td><div class="lbl">FEELS</div><div class="val" id="feels">--&deg;</div></td>
+          <td><div class="lbl">HUMID</div><div class="val" id="humid">--%</div></td>
+          <td><div class="lbl">WIND</div><div class="val" id="wind">--</div></td>
+          <td><div class="lbl">DEW PT</div><div class="val" id="dew">--&deg;</div></td>
+        </tr></table>
+        <div class="sep">
+          <table class="head"><tr><td class="title">NEXT 6 HOURS</td><td class="tag-cell"><span class="tag" id="comf">--</span></td></tr></table>
+          <div id="hourlyBox">
+            <table class="h-tbl"><tr>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+              <td class="h-box"><div class="h-time">--</div><div class="h-ico"></div><div class="h-temp">--&deg;</div><div class="h-pop">--%</div></td>
+            </tr></table>
+          </div>
+        </div>
+      </td>
+
+    </tr></table>
+  </div>
+
+  <!-- ROW 2: 5-Day Forecast | Air Quality & Atmosphere (one combined card) -->
+  <div class="row-wrap row-gap">
+    <table class="gtbl"><tr>
+
+      <td class="card w58">
+        <table class="head"><tr><td class="title">6-DAY FORECAST</td><td class="tag-cell"><span class="tag" id="fcSpan">RANGE</span></td></tr></table>
+        <div id="fcBox">
+          <table class="fc-tbl">
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+            <tr><td class="fc-day">--</td><td class="fc-ic"></td><td class="fc-pop">--%</td><td class="fc-lo">--&deg;</td><td class="fc-bar"><div class="rtrack"></div></td><td class="fc-hi">--&deg;</td></tr>
+          </table>
+        </div>
+      </td>
+
+      <td class="card w42">
+        <table class="head"><tr><td class="title">AIR QUALITY &amp; ATMOSPHERE</td><td class="tag-cell"><span class="tag inv" id="aqTag">--</span></td></tr></table>
+        <table class="aq-tbl"><tr>
+          <td><span class="aqi-num" id="aqi">--</span></td>
+          <td>
+            <div class="aqi-desc" id="aqDesc">Waiting for data</div>
+            <div class="track"><div class="fill" id="aqBar"></div></div>
+          </td>
+        </tr></table>
+        <table class="pol-tbl"><tr>
+          <td><div class="lbl">PM2.5</div><div class="pv2" id="pm25">--</div></td>
+          <td><div class="lbl">PM10</div><div class="pv2" id="pm10">--</div></td>
+          <td><div class="lbl">O&#8323;</div><div class="pv2" id="o3">--</div></td>
+          <td><div class="lbl">NO&#8322;</div><div class="pv2" id="no2">--</div></td>
+        </tr></table>
+        <div class="sep">
+          <table class="atmo-tbl">
+            <tr>
+              <td class="atmo-box"><div class="lbl">PRESSURE</div><div class="av" id="pres">--</div><div class="as" id="ptrend">Steady</div></td>
+              <td class="atmo-box"><div class="lbl">UV INDEX</div><div class="av" id="uv">--</div><div class="as" id="uvMax">Peak --</div></td>
+            </tr>
+            <tr>
+              <td class="atmo-box"><div class="lbl">CLOUD COVER</div><div class="av" id="cloud">--%</div><div class="as" id="vis">Vis -- km</div></td>
+              <td class="atmo-box"><div class="lbl">WIND GUSTS</div><div class="av" id="gust">--</div><div class="as" id="prec">Precip -- mm</div></td>
+            </tr>
+          </table>
+          <table class="sys-tbl"><tr><td id="upd">WAITING</td><td class="r" id="net">OPEN-METEO</td></tr></table>
+        </div>
+      </td>
+
+    </tr></table>
+  </div>
+
+</div>
+
+<script type="text/javascript" src="config.js"></script>
+<script type="text/javascript">
+/* Location comes from the local .env via server.py (/config.js) — never
+   hard-coded here, so coordinates stay out of git and off GitHub.
+   On static hosting (e.g. GitHub Pages) there is no server.py, so the
+   bookmarked URL may carry them instead: ?lat=..&lon=..&tz=Asia/Kolkata
+   (kept only in your private bookmark, never committed). */
+function qpParam(name) {
+  var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search || "");
+  return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+}
+var DF_CFG = window.DF_LOCATION || {};
+var LAT = parseFloat(qpParam("lat")) || DF_CFG.lat || 0;
+var LON = parseFloat(qpParam("lon")) || DF_CFG.lon || 0;
+var TZ = encodeURIComponent(qpParam("tz") || DF_CFG.tz || "UTC");
+var REFRESH_MS = 1800000;
+
+/* Simple static monochrome SVGs (Android 3.0+ safe) */
+var I_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="7" y2="7"/><line x1="17" y1="17" x2="19" y2="19"/><line x1="17" y1="7" x2="19" y2="5"/><line x1="5" y1="19" x2="7" y2="17"/></svg>';
+var I_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 13A8 8 0 1 1 11 4a6 6 0 0 0 9 9z"/></svg>';
+var I_CLD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6.5 18h11a4 4 0 0 0 .6-8A5.5 5.5 0 0 0 7.4 9 3.8 3.8 0 0 0 6.5 18z"/></svg>';
+var I_PART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 .4-7A4.8 4.8 0 0 0 8.5 13.5 2.7 2.7 0 0 0 9 19z"/></svg>';
+var I_FOG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="6" y1="13" x2="18" y2="13"/><line x1="4" y1="17" x2="16" y2="17"/></svg>';
+var I_RAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 14h11a3.5 3.5 0 0 0 .5-7A4.8 4.8 0 0 0 8.4 6 3.5 3.5 0 0 0 6.5 14z"/><line x1="8" y1="17" x2="7" y2="21"/><line x1="12.5" y1="17" x2="11.5" y2="21"/><line x1="17" y1="17" x2="16" y2="21"/></svg>';
+var I_SNOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 14h11a3.5 3.5 0 0 0 .5-7A4.8 4.8 0 0 0 8.4 6 3.5 3.5 0 0 0 6.5 14z"/><circle cx="9" cy="18.5" r="1" fill="currentColor"/><circle cx="15" cy="19.5" r="1" fill="currentColor"/></svg>';
+var I_STRM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6.5 14h11a3.5 3.5 0 0 0 .5-7A4.8 4.8 0 0 0 8.4 6 3.5 3.5 0 0 0 6.5 14z"/><polyline points="13 14 10 18 13.5 18 11 22"/></svg>';
+
+var THEMES = ["dark", "contrast", "light", "night"];
+var themeIdx = 0;
+var lastMin = -1;
+var lastDay = -1;
+var lastWx = null;
+var wxOk = false;
+var airOk = false;
+var wxDone = false;
+var airDone = false;
+
+function el(id) { return document.getElementById(id); }
+function txt(id, s) { var n = el(id); if (n) n.innerHTML = s; }
+function bar(id, p) { var n = el(id); if (!n) return; if (p < 0) p = 0; if (p > 100) p = 100; n.style.width = Math.round(p) + "%"; }
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function num(v) { return typeof v === "number" && !isNaN(v); }
+
+var THEME_BG = { dark: "#000000", contrast: "#000000", light: "#ffffff", night: "#000000" };
+function setTheme(i) {
+  themeIdx = i % THEMES.length;
+  var t = THEMES[themeIdx];
+  document.documentElement.className = "t-" + t;
+  document.body.className = "t-" + t;
+  document.documentElement.style.background = THEME_BG[t];
+  document.body.style.background = THEME_BG[t];
+  var tm = el("themeMeta");
+  if (tm) tm.setAttribute("content", THEME_BG[t]);
+  txt("themeBtn", t.toUpperCase());
+  try { window.localStorage.setItem("df_t", "" + themeIdx); } catch (e) {}
+}
+function cycleTheme() { setTheme(themeIdx + 1); }
+
+function getFullEl() {
+  return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+}
+function syncFullBtn() { txt("fullBtn", getFullEl() ? "EXIT" : "FULL"); }
+function toggleFull() {
+  try {
+    var d = document, root = d.documentElement;
+    if (getFullEl()) {
+      var exitFn = d.exitFullscreen || d.webkitExitFullscreen || d.mozCancelFullScreen || d.msExitFullscreen;
+      if (exitFn) exitFn.call(d);
+    } else {
+      var reqFn = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+      if (reqFn) reqFn.call(root);
+      else txt("fullBtn", "N/A");
+    }
+  } catch (e) {}
+}
+
+function parseDT(s) {
+  if (!s || typeof s !== "string") return null;
+  var p = s.split("T");
+  if (p.length < 2) return null;
+  var d = p[0].split("-"), t = p[1].split(":");
+  if (d.length < 3 || t.length < 2) return null;
+  return new Date(parseInt(d[0], 10), parseInt(d[1], 10) - 1, parseInt(d[2], 10), parseInt(t[0], 10), parseInt(t[1], 10), 0);
+}
+function parseD(s) {
+  if (!s) return null;
+  var d = s.split("-");
+  if (d.length < 3) return null;
+  return new Date(parseInt(d[0], 10), parseInt(d[1], 10) - 1, parseInt(d[2], 10), 12, 0, 0);
+}
+function fmt12(d) {
+  if (!d) return "--:--";
+  var h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+  h = h % 12; if (h === 0) h = 12;
+  return h + ":" + pad(d.getMinutes()) + " " + ap;
+}
+function fmtH(s) {
+  var d = parseDT(s);
+  if (!d) return "--";
+  var h = d.getHours(), ap = h >= 12 ? "P" : "A";
+  h = h % 12; if (h === 0) h = 12;
+  return h + ap;
+}
+function wxMap(code, isDay) {
+  if (code === 0) return ["Clear", isDay ? I_SUN : I_MOON];
+  if (code === 1 || code === 2) return [code === 1 ? "Mostly clear" : "Partly cloudy", isDay ? I_PART : I_MOON];
+  if (code === 3) return ["Overcast", I_CLD];
+  if (code === 45 || code === 48) return ["Fog", I_FOG];
+  if (code >= 51 && code <= 67) return [code < 60 ? "Drizzle" : "Rain", I_RAIN];
+  if (code >= 71 && code <= 77) return ["Snow", I_SNOW];
+  if (code >= 80 && code <= 86) return [code < 85 ? "Showers" : "Snow", code < 85 ? I_RAIN : I_SNOW];
+  if (code >= 95) return ["Storm", I_STRM];
+  return ["Cloudy", I_CLD];
+}
+function dirStr(deg) {
+  if (!num(deg)) return "";
+  var ds = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return ds[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+}
+function uvStr(v) {
+  if (!num(v)) return "--";
+  if (v < 3) return "Low";
+  if (v < 6) return "Mod";
+  if (v < 8) return "High";
+  if (v < 11) return "V.High";
+  return "Extreme";
+}
+function updateMoon(now) {
+  var ref = new Date(2000, 0, 6, 18, 14, 0);
+  var syn = 29.530589;
+  var days = (now.getTime() - ref.getTime()) / 86400000;
+  var ph = ((days % syn) + syn) % syn / syn;
+  var lit = Math.round((1 - Math.cos(ph * 6.28318)) * 50);
+  var nm = "New Moon", gl = "&#9675;";
+  if (ph >= 0.04 && ph < 0.22) { nm = "Wax. Cresc."; gl = "&#9681;"; }
+  else if (ph >= 0.22 && ph < 0.28) { nm = "First Qtr"; gl = "&#9681;"; }
+  else if (ph >= 0.28 && ph < 0.46) { nm = "Wax. Gibb."; gl = "&#9679;"; }
+  else if (ph >= 0.46 && ph < 0.54) { nm = "Full Moon"; gl = "&#9679;"; }
+  else if (ph >= 0.54 && ph < 0.72) { nm = "Wan. Gibb."; gl = "&#9679;"; }
+  else if (ph >= 0.72 && ph < 0.78) { nm = "Last Qtr"; gl = "&#9680;"; }
+  else if (ph >= 0.78 && ph < 0.96) { nm = "Wan. Cresc."; gl = "&#9680;"; }
+  txt("moonIco", gl);
+  txt("moonName", nm);
+  txt("moonLit", lit + "% LIT");
+}
+function updateSun() {
+  if (!lastWx || !lastWx.daily || !lastWx.daily.sunrise) return;
+  var r = parseDT(lastWx.daily.sunrise[0]), s = parseDT(lastWx.daily.sunset[0]);
+  if (!r || !s) return;
+  var n = new Date().getTime(), rm = r.getTime(), sm = s.getTime();
+  if (n < rm) {
+    bar("sunBar", 0);
+    var m1 = Math.round((rm - n) / 60000);
+    txt("sunCap", "Rise in " + Math.floor(m1 / 60) + "h " + pad(m1 % 60) + "m");
+  } else if (n > sm) {
+    bar("sunBar", 100);
+    txt("sunCap", "Night &middot; After sunset");
+  } else {
+    bar("sunBar", ((n - rm) / (sm - rm)) * 100);
+    var m2 = Math.round((sm - n) / 60000);
+    txt("sunCap", Math.floor(m2 / 60) + "h " + pad(m2 % 60) + "m left");
+  }
+}
+function tick() {
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes();
+  if (m !== lastMin) {
+    lastMin = m;
+    var ap = h >= 12 ? "PM" : "AM", h12 = h % 12; if (h12 === 0) h12 = 12;
+    txt("hm", h12 + ":" + pad(m));
+    txt("ampm", ap);
+    var g = "GOOD NIGHT";
+    if (h >= 5 && h < 12) g = "GOOD MORNING";
+    else if (h >= 12 && h < 17) g = "GOOD AFTERNOON";
+    else if (h >= 17 && h < 22) g = "GOOD EVENING";
+    txt("greeting", g);
+    updateSun();
+  }
+  var dnum = now.getDate();
+  if (dnum !== lastDay) {
+    lastDay = dnum;
+    var ds = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var ms = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    txt("dateTxt", ds[now.getDay()] + ", " + dnum + " " + ms[now.getMonth()] + " " + now.getFullYear());
+    var y = now.getFullYear();
+    var tot = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+    var st = new Date(y, 0, 1);
+    var doy = Math.floor((now.getTime() - st.getTime()) / 86400000) + 1;
+    var wk = Math.ceil((doy + st.getDay()) / 7);
+    var yp = Math.round((doy / tot) * 100);
+    txt("wk", "WK " + pad(wk));
+    txt("doy", "DAY " + doy + " / " + tot);
+    txt("yrPct", yp + "% YEAR");
+    bar("yrBar", yp);
+    updateMoon(now);
+  }
+}
+
+function getJSON(url, cb) {
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", url, true);
+  try { xhr.timeout = 15000; } catch (e) {}
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
+        try { cb(null, JSON.parse(xhr.responseText)); }
+        catch (e) { cb(e, null); }
+      } else { cb(new Error("HTTP " + xhr.status), null); }
+    }
+  };
+  xhr.onerror = function() { cb(new Error("NET"), null); };
+  xhr.ontimeout = function() { cb(new Error("TMO"), null); };
+  xhr.send(null);
+}
+
+function setStatus() {
+  if (!wxDone || !airDone) return;
+  var s = el("status"), now = new Date();
+  if (wxOk && airOk) {
+    s.className = "status on"; s.innerHTML = "LIVE";
+    txt("upd", "UPDATED " + pad(now.getHours()) + ":" + pad(now.getMinutes()));
+  } else if (wxOk || airOk) {
+    s.className = "status on"; s.innerHTML = "PARTIAL";
+    txt("upd", "PARTIAL " + pad(now.getHours()) + ":" + pad(now.getMinutes()));
+  } else {
+    s.className = "status err"; s.innerHTML = "OFFLINE";
+    txt("upd", "CHECK WIFI / SERVER");
+  }
+  txt("net", (navigator.onLine === false) ? "NO NET" : "WIFI");
+}
+
+function findHr(h, ct) {
+  if (!h || !h.time) return -1;
+  var pre = ct && ct.length >= 13 ? ct.substring(0, 13) : "";
+  for (var i = 0; i < h.time.length; i++) {
+    if (pre && h.time[i].substring(0, 13) === pre) return i;
+  }
+  return 0;
+}
+
+function drawWx(data) {
+  lastWx = data;
+  var c = data.current, h = data.hourly, d = data.daily;
+  var wi = wxMap(c.weather_code, c.is_day);
+  txt("temp", num(c.temperature_2m) ? Math.round(c.temperature_2m) : "--");
+  txt("wxIco", wi[1]);
+  txt("cond", wi[0]);
+  txt("feels", num(c.apparent_temperature) ? Math.round(c.apparent_temperature) + "&deg;" : "--&deg;");
+  txt("humid", num(c.relative_humidity_2m) ? Math.round(c.relative_humidity_2m) + "%" : "--%");
+  txt("wind", num(c.wind_speed_10m) ? Math.round(c.wind_speed_10m) + " " + dirStr(c.wind_direction_10m) : "--");
+  txt("cloud", num(c.cloud_cover) ? Math.round(c.cloud_cover) + "%" : "--%");
+  txt("gust", num(c.wind_gusts_10m) ? Math.round(c.wind_gusts_10m) + " km/h" : "--");
+  txt("prec", "Precip " + (num(c.precipitation) ? c.precipitation.toFixed(1) : "0.0") + " mm");
+  txt("pres", num(c.surface_pressure) ? Math.round(c.surface_pressure) + " hPa" : "--");
+
+  var idx = findHr(h, c.time);
+  if (idx >= 0 && h) {
+    var dp = h.dew_point_2m && num(h.dew_point_2m[idx]) ? h.dew_point_2m[idx] : null;
+    txt("dew", dp !== null ? Math.round(dp) + "&deg;" : "--&deg;");
+    txt("comf", dp === null ? "--" : (dp < 10 ? "DRY" : (dp < 16 ? "COMFY" : (dp < 20 ? "HUMID" : "MUGGY"))));
+    var pp = h.precipitation_probability && num(h.precipitation_probability[idx]) ? Math.round(h.precipitation_probability[idx]) : null;
+    txt("rainTag", "RAIN " + (pp !== null ? pp + "%" : "--%"));
+    var uv = h.uv_index && num(h.uv_index[idx]) ? h.uv_index[idx] : null;
+    txt("uv", uv !== null ? uv.toFixed(1) + " " + uvStr(uv) : "--");
+    var vi = h.visibility && num(h.visibility[idx]) ? h.visibility[idx] / 1000 : null;
+    txt("vis", "Vis " + (vi !== null ? (vi >= 10 ? Math.round(vi) : vi.toFixed(1)) : "--") + " km");
+    var pt = "Steady";
+    if (h.surface_pressure && idx >= 3 && num(h.surface_pressure[idx - 3]) && num(c.surface_pressure)) {
+      var df = c.surface_pressure - h.surface_pressure[idx - 3];
+      pt = (df >= 1 ? "Rising +" : (df <= -1 ? "Falling " : "Steady ")) + (df >= 0 && df < 1 ? "+" : "") + df.toFixed(1);
+    }
+    txt("ptrend", pt);
+
+    var out = '<table class="h-tbl"><tr>';
+    for (var j = 1; j <= 6; j++) {
+      var hi = idx + j;
+      if (hi >= h.time.length) break;
+      var hw = wxMap(h.weather_code[hi], 1);
+      var ht = num(h.temperature_2m[hi]) ? Math.round(h.temperature_2m[hi]) + "&deg;" : "--&deg;";
+      var hp = h.precipitation_probability && num(h.precipitation_probability[hi]) ? Math.round(h.precipitation_probability[hi]) + "%" : "--%";
+      out += '<td class="h-box"><div class="h-time">' + fmtH(h.time[hi]) + '</div><div class="h-ico">' + hw[1] + '</div><div class="h-temp">' + ht + '</div><div class="h-pop">' + hp + '</div></td>';
+    }
+    out += '</tr></table>';
+    txt("hourlyBox", out);
+  }
+
+  if (d && d.time) {
+    txt("hl", "H " + Math.round(d.temperature_2m_max[0]) + "&deg; &middot; L " + Math.round(d.temperature_2m_min[0]) + "&deg;");
+    if (d.sunrise) txt("rise", fmt12(parseDT(d.sunrise[0])));
+    if (d.sunset) txt("set", fmt12(parseDT(d.sunset[0])));
+    if (d.daylight_duration && num(d.daylight_duration[0])) {
+      var tm = Math.round(d.daylight_duration[0] / 60);
+      txt("dayLen", Math.floor(tm / 60) + "H " + pad(tm % 60) + "M");
+    }
+    if (d.uv_index_max && num(d.uv_index_max[0])) txt("uvMax", "Peak " + d.uv_index_max[0].toFixed(1));
+    updateSun();
+
+    var cnt = Math.min(6, d.time.length), mn = 999, mx = -999, k;
+    for (k = 0; k < cnt; k++) {
+      if (num(d.temperature_2m_min[k]) && d.temperature_2m_min[k] < mn) mn = d.temperature_2m_min[k];
+      if (num(d.temperature_2m_max[k]) && d.temperature_2m_max[k] > mx) mx = d.temperature_2m_max[k];
+    }
+    if (mn === 999) { mn = 0; mx = 40; }
+    var sp = mx - mn; if (sp < 1) sp = 1;
+    txt("fcSpan", Math.round(mn) + "&deg; - " + Math.round(mx) + "&deg;");
+
+    var dn = ["SUN","MON","TUE","WED","THU","FRI","SAT"], f = '<table class="fc-tbl">';
+    for (k = 0; k < cnt; k++) {
+      var fd = parseD(d.time[k]), lb = k === 0 ? "TODAY" : (fd ? dn[fd.getDay()] : "--");
+      var fw = wxMap(d.weather_code[k], 1);
+      var lo = d.temperature_2m_min[k], hi = d.temperature_2m_max[k];
+      var lf = Math.round(((lo - mn) / sp) * 100), wd = Math.max(6, Math.round(((hi - lo) / sp) * 100));
+      var fp = d.precipitation_probability_max && num(d.precipitation_probability_max[k]) ? Math.round(d.precipitation_probability_max[k]) + "%" : "--%";
+      f += '<tr><td class="fc-day">' + lb + '</td><td class="fc-ic">' + fw[1] + '</td><td class="fc-pop">' + fp + '</td><td class="fc-lo">' + Math.round(lo) + '&deg;</td><td class="fc-bar"><div class="rtrack"><div class="rfill" style="left:' + lf + '%;width:' + wd + '%"></div></div></td><td class="fc-hi">' + Math.round(hi) + '&deg;</td></tr>';
+    }
+    txt("fcBox", f + '</table>');
+  }
+}
+
+function drawAir(data) {
+  var c = data.current, v = Math.round(c.us_aqi);
+  var tg = "--", ds = "Unavailable", p = 0;
+  if (num(v)) {
+    p = Math.min(100, Math.round((v / 300) * 100));
+    if (v <= 50) { tg = "GOOD"; ds = "Clean air"; }
+    else if (v <= 100) { tg = "MOD"; ds = "Acceptable"; }
+    else if (v <= 150) { tg = "USG"; ds = "Sensitive groups"; }
+    else if (v <= 200) { tg = "POOR"; ds = "Unhealthy"; }
+    else { tg = "HAZ"; ds = "Very unhealthy"; }
+  }
+  txt("aqi", num(v) ? v : "--");
+  txt("aqTag", tg);
+  txt("aqDesc", ds);
+  bar("aqBar", p);
+  txt("pm25", num(c.pm2_5) ? c.pm2_5.toFixed(1) : "--");
+  txt("pm10", num(c.pm10) ? c.pm10.toFixed(1) : "--");
+  txt("o3", num(c.ozone) ? Math.round(c.ozone) : "--");
+  txt("no2", num(c.nitrogen_dioxide) ? Math.round(c.nitrogen_dioxide) : "--");
+}
+
+function refreshData() {
+  wxDone = false; airDone = false; wxOk = false; airOk = false;
+  var s = el("status"); s.className = "status"; s.innerHTML = "SYNCING";
+  /* Served over plain HTTP from the local server: route the API through
+     server.py on this Mac. Android 5.1's old TLS stack cannot complete the
+     handshake with Open-Meteo's modern servers, but the Mac can. When the
+     page is opened any other way (file://, HTTPS hosting), call the API
+     directly as before. */
+  var viaProxy = (window.location.protocol === "http:" && window.location.hostname);
+  if (!viaProxy && !LAT && !LON) {
+    /* Static hosting with no ?lat=&lon= in the URL: do not silently
+       fetch weather for 0,0 (Gulf of Guinea) and pretend it's local. */
+    txt("cond", "No location set");
+    txt("aqDesc", "Add ?lat=..&lon=..&tz=.. to the page URL");
+    var s0 = el("status"); s0.className = "status err"; s0.innerHTML = "NO LOCATION";
+    txt("upd", "ADD ?LAT=&LON= TO URL");
+    return;
+  }
+  var wUrl, aUrl;
+  if (viaProxy) {
+    wUrl = "/api/weather";
+    aUrl = "/api/air";
+  } else {
+    wUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability,visibility,dew_point_2m,uv_index,surface_pressure" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,daylight_duration" +
+      "&temperature_unit=celsius&wind_speed_unit=kmh&timezone=" + TZ + "&forecast_days=6";
+    aUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + LAT + "&longitude=" + LON +
+      "&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=" + TZ + "&domains=auto";
+  }
+
+  getJSON(wUrl, function(err, data) {
+    wxDone = true;
+    if (!err && data && data.current) { wxOk = true; drawWx(data); }
+    else { txt("cond", "Unavailable"); }
+    setStatus();
+  });
+  getJSON(aUrl, function(err, data) {
+    airDone = true;
+    if (!err && data && data.current) { airOk = true; drawAir(data); }
+    else { txt("aqDesc", "Unavailable"); }
+    setStatus();
+  });
+}
+
+function boot() {
+  try {
+    txt("wxIco", I_CLD);
+    var st = null;
+    try { st = window.localStorage.getItem("df_t"); } catch (e) {}
+    if (st !== null) setTheme(parseInt(st, 10) || 0);
+    try {
+      document.onfullscreenchange = syncFullBtn;
+      document.onwebkitfullscreenchange = syncFullBtn;
+      document.onmozfullscreenchange = syncFullBtn;
+    } catch (e) {}
+    syncFullBtn();
+    tick();
+    setInterval(tick, 10000);
+    refreshData();
+    setInterval(refreshData, REFRESH_MS);
+  } catch (e) {
+    txt("status", "ERR");
+    txt("cond", "" + (e.message || e));
+  }
+}
+boot();
+</script>
+</body>
+</html>
